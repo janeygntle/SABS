@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Appointment Booking System</title>
+    <!-- Using Quicksand for a soft, rounded, and cute aesthetic -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">    
+    <style>
+    :root {
+        /* Techy Dark Cyber Blue Theme Colors */
+        --bg-gradient: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+        --card-bg: #0b1329;                
+        --primary: #00e5ff;                
+        --primary-hover: #00b4d8;          
+        --primary-light: rgba(0, 229, 255, 0.05); 
+        --text-main: #f8fafc;              
+        --text-muted: #94a3b8;             
+        --border-color: #1e293b;           
+        --border-radius: 8px;              
+        --input-radius: 4px;               
+        --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background: var(--bg-gradient);
+        color: var(--text-main);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    /* Desktop Application Container */
+    .app-container {
+        width: 90%;
+        max-width: 900px;
+        height: 600px;
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius);
+        box-shadow: 0 0 40px rgba(0, 229, 255, 0.1); 
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #1e293b; 
+    }
+
+    /* Centered content wrapper */
+    .content-wrapper {
+        max-width: 480px;
+        width: 100%;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 100%; /* Replaced height with min-height to prevent inner layout collapse */
+        padding: 1rem 0;   /* Adds safe breathing space at edges */
+    }
+
+    .screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;     /* Expanded from 90% to use the entire application height */
+        padding: 2rem;     /* FIXED: Reduced from 8rem to stop catastrophic content crushing */
+        display: none; 
+        flex-direction: column;
+        overflow-y: auto;  /* HCI Safety Net: Allows the screen to scroll if content unexpectedly overflows */
+        background-color: var(--card-bg); 
+    }
+
+    /* Custom Scrollbar for the main screen if it ever overflows */
+    .screen::-webkit-scrollbar {
+        width: 5px;
+    }
+    .screen::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 4px;
+    }
+
+    .screen:target {
+        display: flex;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-placeholder {
+        width: 75px;  /* Slightly scaled down to favor data density */
+        height: 75px;
+        background-color: var(--primary-light);
+        border: 2px solid var(--primary); 
+        border-radius: 50%;
+        margin: 10px auto 15px auto; /* Tightened margins */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 2.2rem;
+        text-align: center;
+        line-height: 1;
+        box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+    }
+    
+    .logo-placeholder img {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    h1, h2 {
+        text-align: center;
+        margin-bottom: 6px;
+        color: var(--text-main);
+        font-weight: 700;
+        font-size: 1.6rem; /* Scaled down slightly to fit desktop layout constraints perfectly */
+        letter-spacing: -0.5px; 
+    }
+
+    p {
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 20px; /* Reduced from 25px */
+        font-size: 0.95rem;
+        font-weight: 400;
+    }
+
+    .form-group {
+        margin-bottom: 14px; /* Reduced from 18px to save vertical space */
+        width: 100%;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.8rem;      
+        text-transform: uppercase; 
+        letter-spacing: 1px;
+        font-weight: 600;
+        color: var(--text-muted);
+        padding-left: 2px;
+    }
+
+    .form-helper {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin-top: 10px;      /* Tightly couples the link to the input field above it */
+    }
+
+    /* Subtle, crisp interactive text link */
+    .tech-link {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: var(--transition);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Micro-interaction highlight glow */
+    .tech-link:hover {
+        color: var(--primary);
+        text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    input[type="time"],
+    select {
+        width: 100%;
+        padding: 12px 16px; /* Optimized padding for screen target sizes */
+        background-color: #0f172a; 
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        border-radius: var(--input-radius);
+        outline: none;
+        transition: var(--transition);
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        filter: invert(1); 
+        opacity: 0.7;
+        transition: var(--transition);
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator:hover,
+    input[type="time"]::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+    }
+
+    input:focus, select:focus {
+        border-color: var(--primary);
+        background-color: #0f172a;
+        box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
+    }
+
+    .btn {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        background-color: var(--primary);
+        color: #020617; 
+        text-decoration: none;
+        text-align: center;
+        border-radius: var(--input-radius); 
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: var(--transition);
+        margin-top: 10px;
+        letter-spacing: 0.5px;
+    }
+
+    .btn:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-1px); 
+        box-shadow: 0 4px 12px rgba(0, 229, 255, 0.2);
+    }
+
+    .btn-outline {
+        background-color: transparent;
+        color: var(--primary);
+        border: 1px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+        background-color: var(--primary-light);
+        border-color: var(--primary-hover);
+        color: var(--primary-hover);
+        box-shadow: none;
+        transform: translateY(-1px);
+    }
+
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px; /* Marginally condensed */
+        margin-top: 5px;
+    }
+
+    .menu-card {
+        background-color: #0f172a;
+        padding: 20px 15px; /* Balanced card sizing */
+        border-radius: var(--border-radius);
+        text-align: center;
+        text-decoration: none;
+        color: var(--text-main);
+        font-weight: 600;
+        border: 1px solid var(--border-color);
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .menu-card::before {
+        content: '📆'; 
+        font-family: monospace;
+        color: var(--primary);
+        font-size: 1.1rem;
+        opacity: 0.6;
+        transition: var(--transition);
+    }
+
+    .menu-card:hover {
+        border-color: var(--primary);
+        background-color: var(--primary-light);
+        color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 229, 255, 0.1);
+    }
+
+    .menu-card:hover::before {
+        opacity: 1;
+        letter-spacing: 2px; 
+    }
+
+    .success-icon {
+        font-size: 4rem;
+        color: var(--primary);
+        text-align: center;
+        margin-bottom: 8px;
+        animation: pulseGlow 2s infinite ease-in-out; 
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% { transform: scale(1); opacity: 0.9; }
+        50% { transform: scale(1.03); opacity: 1; filter: drop-shadow(0 0 8px rgba(0,229,255,0.4)); }
+    }
+
+    .result-details-box {
+        background-color: #0f172a;
+        padding: 20px;
+        border-radius: var(--border-radius);
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+        border-left: 4px solid var(--primary); 
+    }
+    
+    .result-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-color);
+        font-weight: 500;
+    }
+    
+    .result-row:last-child {
+        border-bottom: none;
+    }
+    
+    .result-row strong {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .status-badge {
+        background-color: rgba(22, 163, 74, 0.15); 
+        color: #4ade80;
+        padding: 4px 10px;
+        border-radius: 4px;
+        border: 1px solid rgba(22, 163, 74, 0.3);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+    }
+    
+    .status-badge.past {
+        background-color: rgba(148, 163, 184, 0.1);
+        color: var(--text-muted);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    /* --- Schedule List Styles --- */
+    .schedule-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow-y: auto;
+        max-height: 310px; /* Reduced from 380px to safely fit inside the global container viewport */
+        padding-right: 6px; 
+        margin-bottom: 15px;
+    }
+
+    .schedule-list::-webkit-scrollbar {
+        width: 5px;
+    }
+    .schedule-list::-webkit-scrollbar-track {
+        background: #0f172a; 
+        border-radius: 4px;
+    }
+    .schedule-list::-webkit-scrollbar-thumb {
+        background: var(--border-color); 
+        border-radius: 4px;
+    }
+    .schedule-list::-webkit-scrollbar-thumb:hover {
+        background: var(--primary); 
+    }
+
+    .appointment-card {
+        background-color: #0f172a;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 16px;
+        transition: var(--transition);
+        text-align: left;
+    }
+
+    .appointment-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 4px 12px rgba(0, 229, 255, 0.08);
+        transform: translateX(2px); 
+    }
+
+    .appointment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 10px;
+    }
+
+    .appointment-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .appointment-details p {
+        text-align: left;
+        margin-bottom: 4px;
+        font-size: 0.9rem;
+        color: var(--text-main);
+    }
+
+    .appointment-details p strong {
+        color: var(--text-muted);
+    }
+</style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- Login Screen -->
+        <div id="login" class="screen" aria-label="Login Screen">
+            <div class="content-wrapper">
+                <div class="logo-placeholder">
+                    <img src="logoo.png" alt="logo">
+                </div>
+                <h2>Student Appointment System</h2>
+                <p>Log in to manage your campus visits.</p>
+
+                <form action="#menu">
+                <div class="form-group" role="group" aria-label="Text field">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" placeholder="Enter your name" required />
+                </div>
+
+                <div class="form-group" role="group" aria-label="ID field">
+                    <label for="username">Student ID</label>
+                    <input type="text" id="username" placeholder="Enter your ID number" required />
+                </div>
+
+                <div class="form-group" role="group" aria-label="Password field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required/>
+
+                    <div class="form-helper">
+                        <a href="#forgot-password" class="tech-link">Forgot Password?</a>
+                    </div>
+                </div>
+                <button type="submit" class="btn" id="toMenuFromLogin">Login</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="forgot-password" class="screen">
+                <div class="content-wrapper">
+                    <h1>Reset Access</h1>
+                    <p>Enter your verified email address to initialize recovery override.</p>
+                    
+                    <div class="form-group">
+                        <label>StudentEmail Address</label>
+                        <input type="text" placeholder="juan.delacruz@gsu.edu.ph" required/>
+                    </div>
+                    
+                    <button class="btn">Initialize Reset</button>
+                    <a href="#login" class="btn btn-outline">Abort & Return</a>
+                </div>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="menu" class="screen" aria-label="Main Menu">
+            <div class="content-wrapper" style="max-width: 600px;">
+                <div class="logo-placeholder" style="width: 60px; height: 60px; font-size: 1.8rem;" aria-label="Logo small">
+                    <img src="logoo.png" alt="logo">
+                </div>
+                <h2>Hello there! 👋</h2>
+                <p>What would you like to do today?</p>
+
+                <div class="menu-grid">
+                    <a href="#booking" class="menu-card">Book an Appointment</a>
+                    <a href="#schedule" class="menu-card">My Appointments</a>
+                    <a href="#schedule" class="menu-card">Scan Availability</a>
+                    <a href="#forgot-password" class="menu-card">Get Help</a>
+                </div>
+
+                <div style="margin-top: 30px; display: flex; justify-content: center;">
+                    <a href="#login" class="btn btn-outline" style="width: auto; padding: 12px 40px;">Log Out</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: My Schedule Screen -->
+        <div id="schedule" class="screen" aria-label="My Schedule Screen">
+            <div class="content-wrapper" style="max-width: 550px; justify-content: flex-start; padding-top: 20px;">
+                <h2>My Schedule 🗓️</h2>
+                <p>Here are your upcoming and past campus visits.</p>
+
+                <div class="schedule-list">
+                    <!-- Sample Appointment 1 -->
+                    <div class="appointment-card">
+                        <div class="appointment-header">
+                            <h3>📚 Dean's Office</h3>
+                            <span class="status-badge">Upcoming</span>
+                        </div>
+                        <div class="appointment-details">
+                            <p><strong>Topic:</strong> College prep & applications</p>
+                            <p><strong>When:</strong> Jun 12, 2026 at 10:30 AM</p>
+                        </div>
+                    </div>
+
+                    <!-- Sample Appointment 2 -->
+                    <div class="appointment-card">
+                        <div class="appointment-header">
+                            <h3>📝 Registrar's Office</h3>
+                            <span class="status-badge">Upcoming</span>
+                        </div>
+                        <div class="appointment-details">
+                            <p><strong>Topic:</strong> Transcript request</p>
+                            <p><strong>When:</strong> Jun 18, 2026 at 2:00 PM</p>
+                        </div>
+                    </div>
+
+                    <!-- Sample Appointment 3 -->
+                    <div class="appointment-card">
+                        <div class="appointment-header">
+                            <h3>🩺 School Nurse</h3>
+                            <span class="status-badge past">Completed</span>
+                        </div>
+                        <div class="appointment-details">
+                            <p><strong>Topic:</strong> Annual wellness check</p>
+                            <p><strong>When:</strong> May 20, 2026 at 9:15 AM</p>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#menu" class="btn btn-outline" style="margin-top: auto;">Back to Home</a>
+            </div>
+        </div>
+
+        <!-- Data Entry Form -->
+        <div id="booking" class="screen" aria-label="Booking Screen">
+            <div class="content-wrapper">
+                <h2>Schedule a Visit 📅</h2>
+                <p>Let us know who you need to see!</p>
+
+                <div class="form-group">
+                    <label for="department">Who are you visiting?</label>
+                    <select id="department">
+                        <option value="" disabled selected>Department/Staff...</option>
+                        <option value="Guidance Counselor">Guidance Counselor</option>
+                        <option value="Registrar's Office">Registrar's Office</option>
+                        <option value="School Nurse">School Nurse / Clinic</option>
+                        <option value="Dean's Office">Dean's Office</option>
+                        <option value="School Library">School Library</option>
+                        <option value="Teacher/Faculty Member">Teacher / Faculty</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="purpose">Purpose of Visit</label>
+                    <input type="text" id="purpose" placeholder="e.g., College prep, Feeling sick" />
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group">
+                        <label for="date">Pick a Date</label>
+                        <input type="date" id="date" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="time">Pick a Time</label>
+                        <input type="time" id="time" />
+                    </div>
+                </div>
+
+                <a href="#result" class="btn" id="confirmBooking">Book Appointment</a>
+                <a href="#menu" class="btn btn-outline" style="margin-top: 15px;">Maybe Later</a>
+            </div>
+        </div>
+
+        <!-- Output/Result Screen -->
+        <div id="result" class="screen" aria-label="Booking Result Screen">
+            <div class="content-wrapper">
+                <div class="success-icon" aria-hidden="true">🎉</div>
+                <h2>All Set!</h2>
+                <p>We can't wait to see you on campus!</p>
+
+                <div class="result-details-box">
+                    <div class="result-row">
+                        <strong>Meeting With:</strong> <span id="result-dept">-</span>
+                    </div>
+                    <div class="result-row">
+                        <strong>Topic:</strong> <span id="result-purpose">-</span>
+                    </div>
+                    <div class="result-row">
+                        <strong>When:</strong> <span><span id="result-date">-</span> at <span id="result-time">-</span></span>
+                    </div>
+                    <div class="result-row">
+                        <strong>Status:</strong> <span class="status-badge">Confirmed</span>
+                    </div>
+                </div>
+
+                <a href="#menu" class="btn">Back to Home</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Set default hash to login if none exists
+        if (!window.location.hash) {
+            window.location.hash = '#login';
+        }
+
+        // JS to populate output screen with form data
+        function updateResultDetails() {
+            const dept = document.getElementById('department').value;
+            const purpose = document.getElementById('purpose').value;
+            
+            // Format dates nicely if provided, else fallback
+            const rawDate = document.getElementById('date').value;
+            const rawTime = document.getElementById('time').value;
+            
+            let formattedDate = '(Not Selected)';
+            let formattedTime = '(Not Selected)';
+
+            if(rawDate) {
+                // Simple formatting to make it look nicer
+                const dateObj = new Date(rawDate);
+                // Adjust for timezone offset for simple display
+                dateObj.setMinutes(dateObj.getMinutes() + dateObj.getTimezoneOffset()); 
+                formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+            
+            if(rawTime) {
+                // Convert 24h to 12h format
+                let [hours, minutes] = rawTime.split(':');
+                hours = parseInt(hours);
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12; 
+                formattedTime = `${hours}:${minutes} ${ampm}`;
+            }
+
+            document.getElementById('result-dept').textContent = dept || 'General Faculty';
+            document.getElementById('result-purpose').textContent = purpose || 'Checking in';
+            document.getElementById('result-date').textContent = formattedDate;
+            document.getElementById('result-time').textContent = formattedTime;
+        }
+
+        document.getElementById('confirmBooking').addEventListener('click', function () {
+            setTimeout(updateResultDetails, 0);
+        });
+
+        window.addEventListener('hashchange', function () {
+            if (location.hash === '#result') {
+                updateResultDetails();
+            }
+        });
+    </script>
+
+</body>
+</html>
